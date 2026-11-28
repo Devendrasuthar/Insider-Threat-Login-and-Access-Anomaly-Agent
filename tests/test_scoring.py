@@ -18,6 +18,18 @@ def test_walkthrough_case_scores_high_with_evidence():
     assert d["evidence_event_ids"] == ["E1", "E2", "E3", "E4", "E5"]
 
 
+def test_every_rule_has_attack_and_nist_mapping():
+    from src.config import WEIGHTS
+    from src.scoring import ATTACK_NAMES, NIST_NAMES, RULE_MAPPING
+
+    assert set(RULE_MAPPING) == set(WEIGHTS)
+    for m in RULE_MAPPING.values():
+        assert m["attack"] and all(t in ATTACK_NAMES for t in m["attack"])
+        assert m["nist"] and all(c in NIST_NAMES for c in m["nist"])
+    d = score_user_day(FEATURES, EVIDENCE, Baseline("U010", active_days=10))
+    assert "T1110.001" in d["attack_techniques"]
+
+
 def test_admin_privileged_action_is_not_unusual():
     f = {**FEATURES, "off_hours_logins": 0, "new_systems": 0, "failed_logins": 0, "fail_then_success": 0}
     d = score_user_day(f, EVIDENCE, Baseline("U004", active_days=10, privileged_days=8))

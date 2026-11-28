@@ -13,4 +13,5 @@
 | T09 | Invalid user / unknown tool | Rejected before LLM; tool call refused | `test_invalid_user_rejected_before_llm`, `test_toolbox_rejects_unknown_tool_and_bad_user`, T09 |
 | T10 | LLM invents an event ID or system name | Validator fails the report; one repair; ❌ in UI | `test_validator_rejects_invented_event_id_and_names`, `test_agent_repairs_once_then_reports_failure` |
 | T11 | LLM unavailable | `llm_unavailable` status; no fake report | `test_llm_unavailable_is_reported_honestly` |
+| T13 | Rule → ATT&CK/NIST mapping; LLM cites a technique no rule mapped | Every rule mapped; validator rejects e.g. T1486 | `test_every_rule_has_attack_and_nist_mapping`, `test_validator_checks_attack_techniques` |
 | T12 | Accusatory wording | Validator fails it; negated "not a confirmed incident" is allowed | `test_validator_rejects_accusatory_language` |

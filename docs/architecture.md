@@ -1,5 +1,11 @@
 # Architecture
 
+![Architecture diagram](architecture.png)
+
+Each rule also carries candidate MITRE ATT&CK techniques and NIST SP 800-53 controls (`RULE_MAPPING` in
+`src/scoring.py`; see [mitre_mapping.md](mitre_mapping.md)). They are shown in the dashboard, returned by
+`get_anomaly_evidence`, and checked by the validator.
+
 ```mermaid
 flowchart TD
     Gen[src/generate_data.py<br/>synthetic logs, 100 users] --> CSV[(data/synthetic/events.csv)]

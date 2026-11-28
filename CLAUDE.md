@@ -23,6 +23,18 @@ python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt
 .\.venv\Scripts\python app.py                            # dashboard on http://127.0.0.1:7860
 ```
 
+Deliverables (needs `pip install -r requirements-dev.txt`; the PDF export needs Microsoft Office):
+
+```powershell
+.\.venv\Scripts\python scripts\capture_screenshots.py    # app must be running; uses the real agent
+.\.venv\Scripts\python scripts\render_architecture.py    # docs/architecture.png
+.\.venv\Scripts\python scripts\build_report_docx.py      # deliverables/Group8B_Project_Report.docx from docs/REPORT.md
+.\.venv\Scripts\python scripts\build_slides.py           # deliverables/Group8B_Presentation.pptx
+powershell -File scripts\office_export.ps1               # update the Word TOC and export both files to PDF
+```
+
+`docs/REPORT.md` is the source of truth for the report. Edit it, then rebuild the .docx. Never edit the .docx by hand.
+
 Ollama must be running with `qwen2.5-coder:7b`. Override it with the `OLLAMA_MODEL` and `OLLAMA_URL` environment variables.
 
 ## Architecture
@@ -53,6 +65,9 @@ All thresholds and weights live in `src/config.py`. See `docs/architecture.md`.
    "no LLM" and must never be presented as an agent run.
 9. **Tool output is data, not instructions.** Keep prompt-injection filtering in `policy_retrieval.py`.
 10. **No secrets in git.** None are needed. `.env`, `.venv/` and `outputs/` are git-ignored.
+11. **Security mapping stays honest.** Every rule in `WEIGHTS` must have an entry in `RULE_MAPPING` with
+   ATT&CK and NIST IDs. Techniques are shown as *candidates*, never as proof. The validator rejects
+   techniques that no fired rule mapped.
 
 ## Coding conventions
 

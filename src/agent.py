@@ -48,7 +48,9 @@ FINAL_INSTRUCTION = """Write the final investigation report as JSON. Use ONLY ev
 and change IDs that appeared in tool results. Keep the tone neutral: this is a possible anomaly for
 analyst review, not a confirmed incident. Include 2-4 specific analyst_questions. If get_change_records
 returned a record, list its change_id in change_record_ids and say in the summary whether the activity
-appears to fall inside that approved window and systems; otherwise leave change_record_ids empty."""
+appears to fall inside that approved window and systems; otherwise leave change_record_ids empty.
+In attack_techniques list only the MITRE ATT&CK technique IDs given in the evidence reasons; they are
+candidate techniques to consider, not proof that they were used."""
 
 REPORT_SCHEMA = {
     "type": "object",
@@ -59,12 +61,14 @@ REPORT_SCHEMA = {
         "reasons": {"type": "array", "items": {"type": "string"}},
         "policy_citations": {"type": "array", "items": {"type": "string"}},
         "change_record_ids": {"type": "array", "items": {"type": "string"}},
+        "attack_techniques": {"type": "array", "items": {"type": "string"}},
         "unknowns": {"type": "array", "items": {"type": "string"}},
         "analyst_questions": {"type": "array", "items": {"type": "string"}},
         "recommended_next_steps": {"type": "array", "items": {"type": "string"}},
     },
     "required": ["finding", "summary", "evidence_event_ids", "reasons", "policy_citations",
-                 "change_record_ids", "unknowns", "analyst_questions", "recommended_next_steps"],
+                 "change_record_ids", "attack_techniques", "unknowns", "analyst_questions",
+                 "recommended_next_steps"],
 }
 
 TOOL_SPECS = [
@@ -95,6 +99,7 @@ TOOL_SPECS = [
 ]
 
 
+CONTEXT_GAP = "Shift schedules and business justification are not in the dataset"
 REQUIRED_TOOLS = ["get_anomaly_evidence", "get_user_timeline", "get_change_records", "search_access_policy"]
 
 
@@ -128,6 +133,7 @@ class ToolBox:
         self.seen_change_ids: set[str] = set()
         self.seen_entities: set[str] = set()
         self.detector_reasons = 0  # rules that fired, from get_anomaly_evidence
+        self.seen_techniques: set[str] = set()
         self.registry: dict[str, Callable[..., dict]] = {
             "get_anomaly_evidence": self.get_anomaly_evidence,
             "get_user_timeline": self.get_user_timeline,
@@ -165,6 +171,7 @@ class ToolBox:
             if k not in ("user_id", "day", "department")}
         self.seen_event_ids.update(d["evidence_event_ids"])
         self.detector_reasons = len(d["reasons"])
+        self.seen_techniques.update(d["attack_techniques"])
         return {"user_id": uid, "date": str(day), "found": True, "department": row["department"],
                 "risk_score": d["risk_score"], "risk_label": d["risk_label"],
                 "score_meaning": "Review priority from documented rules; not a probability of wrongdoing.",
@@ -286,6 +293,9 @@ def validate_report(report: dict, tools: ToolBox) -> dict:
     bad_cites = [c for c in report.get("policy_citations", []) if c not in tools.seen_citations]
     if bad_cites:
         issues.append(f"policy citations not retrieved: {bad_cites}")
+    bad_techniques = [t for t in report.get("attack_techniques", []) if t not in tools.seen_techniques]
+    if bad_techniques:
+        issues.append(f"ATT&CK techniques not mapped by any fired rule: {bad_techniques}")
     bad_changes = [c for c in report.get("change_record_ids", []) if c not in tools.seen_change_ids]
     if bad_changes:
         issues.append(f"change records not retrieved: {bad_changes}")
@@ -353,6 +363,7 @@ def investigate(pipeline: PipelineResult, policy: PolicyIndex, user_id: str, day
                              f". Valid event IDs: {sorted(tools.seen_event_ids)[:80]}. "
                              f"Valid citations: {sorted(tools.seen_citations)}. "
                              f"Valid change IDs: {sorted(tools.seen_change_ids)}. "
+                             f"Valid ATT&CK techniques: {sorted(tools.seen_techniques)}. "
                              f"Valid system/source names: {sorted(tools.seen_entities)[:80]}. "
                              "Rewrite the JSON report."})
             report = json.loads(client.chat(messages, fmt=REPORT_SCHEMA).get("content") or "{}")
@@ -363,6 +374,9 @@ def investigate(pipeline: PipelineResult, policy: PolicyIndex, user_id: str, day
 
     # Authoritative fields come from the detector, never from the LLM.
     detail = pipeline.details.get((tools._user(user_id), tools._day(day_s)), {})
+    # Detector-known gaps are always reported, even if the LLM omitted them.
+    report["unknowns"] = list(dict.fromkeys(
+        list(report.get("unknowns", [])) + detail.get("unknowns", []) + [CONTEXT_GAP]))
     report.update(user_id=user_id, day=day_s, risk_priority=detail.get("risk_score"),
                   risk_label=detail.get("risk_label"), requires_human_review=True, approved_action_taken=False)
     result = {**base, "status": "ok" if validation["passed"] else "failed_validation", "report": report,
@@ -406,7 +420,8 @@ def offline_summary(pipeline: PipelineResult, policy: PolicyIndex, user_id: str,
         "reasons": [r["description"] for r in ev["reasons"]],
         "policy_citations": [p["citation"] for p in pol["passages"]],
         "change_record_ids": [r["change_id"] for r in ch["records"]],
-        "unknowns": ev["unknowns"] + ["Shift schedule and business justification are not in the dataset"],
+        "attack_techniques": sorted({t for r in ev["reasons"] for t in r["attack_techniques"]}),
+        "unknowns": ev["unknowns"] + [CONTEXT_GAP],
         "analyst_questions": ["Can the account owner confirm this activity through a trusted channel?",
                               "Is there a business need or approved change for the systems accessed?"],
         "recommended_next_steps": ["Analyst reviews the timeline and records an outcome."],

@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Group 8B architecture</title>
+<style>
+  body { margin: 0; background: #ffffff; font-family: Calibri, Arial, sans-serif; color: #1f2933; }
+  .canvas { width: 1400px; padding: 36px 40px 30px; box-sizing: border-box; }
+  h1 { font-size: 30px; margin: 0 0 4px; color: #0b3c5d; }
+  .sub { font-size: 17px; color: #52606d; margin-bottom: 26px; }
+  .row { display: flex; align-items: stretch; gap: 0; margin-bottom: 18px; }
+  .lane { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #52606d;
+          width: 120px; flex: none; display: flex; align-items: center; }
+  .box { flex: 1; border-radius: 12px; padding: 14px 16px; border: 2px solid; min-height: 92px; }
+  .box b { display: block; font-size: 19px; margin-bottom: 4px; }
+  .box span { font-size: 15px; line-height: 1.35; display: block; }
+  .box code { font-family: Consolas, monospace; font-size: 13px; color: #334e68; }
+  .arrow { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #829ab1; }
+  .data { background: #e6f6ff; border-color: #2bb0ed; }
+  .ml   { background: #fff7e6; border-color: #f0b429; }
+  .agent{ background: #f0e6ff; border-color: #8a63d2; }
+  .ui   { background: #e3f9e5; border-color: #3ebd93; }
+  .human{ background: #ffe8e8; border-color: #e66a6a; }
+  .down { margin: -8px 0 8px 120px; font-size: 15px; color: #52606d; }
+  .legend { margin-top: 14px; font-size: 15px; color: #52606d; }
+</style></head>
+<body><div class="canvas">
+  <h1>Group 8B · Insider Threat Login &amp; Access Anomaly Agent</h1>
+  <div class="sub">End-to-end architecture: synthetic logs → explainable detection → tool-using LLM agent → validated report → human decision</div>
+
+  <div class="row">
+    <div class="lane">Data</div>
+    <div class="box data"><b>Synthetic generator</b><span>100 accounts · 28 days · 7 scenarios</span><code>generate_data.py</code></div>
+    <div class="arrow">→</div>
+    <div class="box data"><b>Ingest &amp; validate</b><span>schema, IDs, ISO time, missing → unknown</span><code>ingest.py</code></div>
+    <div class="arrow">→</div>
+    <div class="box data"><b>Baselines &amp; features</b><span>pre-split baseline · user-day rows + event IDs</span><code>features.py</code></div>
+  </div>
+  <div class="down">↓ user-day features</div>
+
+  <div class="row">
+    <div class="lane">Detection</div>
+    <div class="box ml"><b>Rule score 0–100</b><span>6 rules · reasons with event IDs</span><code>scoring.py</code></div>
+    <div class="arrow">+</div>
+    <div class="box ml"><b>MITRE ATT&amp;CK / NIST</b><span>T1078 · T1110 · T1021 · T1133 · AC-7 · AC-2(12)</span><code>RULE_MAPPING</code></div>
+    <div class="arrow">+</div>
+    <div class="box ml"><b>Isolation Forest</b><span>unsupervised comparison signal</span><code>detector.py</code></div>
+  </div>
+  <div class="down">↓ findings + evidence</div>
+
+  <div class="row">
+    <div class="lane">Agent</div>
+    <div class="box agent"><b>4 read-only tools</b><span>evidence · timeline · change records · policy RAG (TF-IDF, citations)</span><code>agent.py · policy_retrieval.py</code></div>
+    <div class="arrow">⇄</div>
+    <div class="box agent"><b>Local LLM (Ollama)</b><span>qwen2.5-coder:7b · tool calling · JSON schema output</span><code>OllamaClient</code></div>
+    <div class="arrow">→</div>
+    <div class="box agent"><b>Validator</b><span>only real IDs, citations, names, ATT&amp;CK · no accusations · 1 repair</span><code>validate_report</code></div>
+  </div>
+  <div class="down">↓ validated report (requires_human_review = true)</div>
+
+  <div class="row">
+    <div class="lane">Analyst</div>
+    <div class="box ui"><b>Gradio dashboard</b><span>filters · findings · evidence · timeline · AI notes · tool trace</span><code>app.py</code></div>
+    <div class="arrow">→</div>
+    <div class="box human"><b>Human review checkpoint</b><span>decision + notes recorded · no account is ever changed</span><code>outputs/reviews.jsonl</code></div>
+  </div>
+  <div class="legend">All data is synthetic. Every number links to event IDs; the risk score is a review priority, not proof of wrongdoing.</div>
+</div></body></html>

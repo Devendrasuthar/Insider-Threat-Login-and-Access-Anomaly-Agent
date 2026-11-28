@@ -22,6 +22,34 @@ RULE_TEXT = {
     "new_location": "Location label not seen in this account's baseline",
 }
 
+# Candidate MITRE ATT&CK techniques and NIST SP 800-53 controls per rule. These help the analyst
+# frame the review; a fired rule is NOT evidence that the technique was used.
+RULE_MAPPING = {
+    "off_hours_login": {"attack": ["T1078"], "nist": ["AC-2(12)", "AU-6"]},
+    "new_system": {"attack": ["T1021"], "nist": ["AC-2(12)", "AC-6"]},
+    "failed_login_burst": {"attack": ["T1110.001"], "nist": ["AC-7", "SI-4"]},
+    "failures_then_success": {"attack": ["T1110", "T1078"], "nist": ["AC-7", "AU-6"]},
+    "unusual_privileged_action": {"attack": ["T1078"], "nist": ["AC-6(9)", "AC-6(7)"]},
+    "new_location": {"attack": ["T1133", "T1078"], "nist": ["AC-17", "AC-2(12)"]},
+}
+ATTACK_NAMES = {
+    "T1078": "Valid Accounts",
+    "T1021": "Remote Services",
+    "T1110": "Brute Force",
+    "T1110.001": "Brute Force: Password Guessing",
+    "T1133": "External Remote Services",
+}
+NIST_NAMES = {
+    "AC-2(12)": "Account Monitoring for Atypical Usage",
+    "AC-6": "Least Privilege",
+    "AC-6(7)": "Review of User Privileges",
+    "AC-6(9)": "Log Use of Privileged Functions",
+    "AC-7": "Unsuccessful Logon Attempts",
+    "AC-17": "Remote Access",
+    "AU-6": "Audit Record Review, Analysis, and Reporting",
+    "SI-4": "System Monitoring",
+}
+
 
 def label_for(score: int, sufficient: bool) -> str:
     if not sufficient:
@@ -52,7 +80,8 @@ def score_user_day(features: dict, evidence: dict[str, list[str]], baseline: Bas
         fired.append(("new_location", evidence["new_locations"]))
 
     score = min(100, sum(WEIGHTS[r] for r, _ in fired))
-    reasons = [{"rule": r, "points": WEIGHTS[r], "description": RULE_TEXT[r], "evidence_event_ids": ids}
+    reasons = [{"rule": r, "points": WEIGHTS[r], "description": RULE_TEXT[r], "evidence_event_ids": ids,
+                "attack_techniques": RULE_MAPPING[r]["attack"], "nist_controls": RULE_MAPPING[r]["nist"]}
                for r, ids in fired]
     unknowns = []
     if not sufficient:
@@ -64,6 +93,7 @@ def score_user_day(features: dict, evidence: dict[str, list[str]], baseline: Bas
         "risk_label": label_for(score, sufficient),
         "reasons": reasons,
         "evidence_event_ids": sorted({i for r in reasons for i in r["evidence_event_ids"]}),
+        "attack_techniques": sorted({t for r in reasons for t in r["attack_techniques"]}),
         "sequence_fail_then_success": evidence.get("fail_then_success", []),
         "unknowns": unknowns,
     }

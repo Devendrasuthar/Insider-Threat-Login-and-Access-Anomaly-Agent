@@ -6,6 +6,7 @@ Run:  python app.py   then open http://127.0.0.1:7860
 from __future__ import annotations
 
 import json
+import os
 from datetime import date, datetime
 
 import gradio as gr
@@ -15,6 +16,7 @@ from src.agent import OllamaClient, investigate, offline_summary
 from src.config import OUTPUT_DIR
 from src.detector import default_pipeline
 from src.policy_retrieval import PolicyIndex
+from src.scoring import ATTACK_NAMES
 from src.timeline import get_user_timeline
 
 P = default_pipeline()
@@ -75,9 +77,10 @@ def explain(user_id: str, day_s: str):
     b = P.baselines[user_id].to_dict()
     lines = [f"### {user_id} — {day_s}", f"**Review priority:** {d['risk_score']}/100 (`{d['risk_label']}`)", ""]
     if d["reasons"]:
-        lines.append("| Rule | Points | Why | Event IDs |\n|---|---:|---|---|")
-        lines += [f"| `{r['rule']}` | +{r['points']} | {r['description']} | {', '.join(r['evidence_event_ids'])} |"
-                  for r in d["reasons"]]
+        lines.append("| Rule | Points | Why | MITRE ATT&CK | NIST 800-53 | Event IDs |\n|---|---:|---|---|---|---|")
+        lines += [f"| `{r['rule']}` | +{r['points']} | {r['description']} | {', '.join(r['attack_techniques'])} | "
+                  f"{', '.join(r['nist_controls'])} | {', '.join(r['evidence_event_ids'])} |" for r in d["reasons"]]
+        lines.append("\n_ATT&CK techniques are candidates to consider, not proof the technique was used._")
     else:
         lines.append("_No rule triggered._")
     row = P.findings[(P.findings.user_id == user_id) & (P.findings.day == day)].iloc[0]
@@ -108,6 +111,7 @@ def report_md(result: dict) -> str:
 
 ### {r.get('finding', '')}
 **Status:** possible anomaly requiring analyst review (not a confirmed incident)
+
 **Review priority:** {r.get('risk_priority')}/100 (`{r.get('risk_label')}`)
 
 {r.get('summary', '')}
@@ -118,7 +122,10 @@ def report_md(result: dict) -> str:
 {bullets(r.get('reasons', []))}
 
 **Policy references:** {', '.join(r.get('policy_citations', [])) or 'No matching policy evidence found.'}
+
 **Change records:** {', '.join(r.get('change_record_ids', [])) or 'none found'}
+
+**Candidate MITRE ATT&CK techniques:** {', '.join(f"{t} ({ATTACK_NAMES.get(t, '?')})" for t in r.get('attack_techniques', [])) or 'none'}
 
 **Unknowns**
 {bullets(r.get('unknowns', []))}
@@ -193,12 +200,10 @@ def build() -> gr.Blocks:
             sel_day = gr.Dropdown(days, label="Selected day")
             show_btn = gr.Button("Show evidence", variant="secondary")
 
-        with gr.Row():
-            with gr.Column(scale=1):
-                explanation = gr.Markdown("Select a row in the findings table.")
-            with gr.Column(scale=1):
-                timeline = gr.Dataframe(label="Timeline (flagged = supports a triggered rule)",
-                                        interactive=False, max_height=360)
+        # Full width: the rule table has six columns (incl. ATT&CK/NIST) and is unreadable at half width.
+        explanation = gr.Markdown("Select a row in the findings table.")
+        timeline = gr.Dataframe(label="Timeline (flagged = supports a triggered rule)",
+                                interactive=False, max_height=420)
 
         gr.Markdown("## AI investigation notes")
         with gr.Row():
@@ -233,4 +238,5 @@ def build() -> gr.Blocks:
 
 
 if __name__ == "__main__":
-    build().launch(server_name="127.0.0.1", server_port=7860)
+    # APP_HOST=0.0.0.0 is needed inside Docker; locally the dashboard stays on loopback.
+    build().launch(server_name=os.environ.get("APP_HOST", "127.0.0.1"), server_port=7860)

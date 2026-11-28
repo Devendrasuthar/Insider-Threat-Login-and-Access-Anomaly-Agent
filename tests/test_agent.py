@@ -39,7 +39,7 @@ def good_report(evidence_ids, citations):
     return {"role": "assistant", "content": json.dumps({
         "finding": "Unusual sign-in sequence", "summary": "Possible anomaly on ADMIN-SERVER-9 for review.",
         "evidence_event_ids": evidence_ids, "reasons": ["off-hours login"], "policy_citations": citations,
-        "change_record_ids": [], "unknowns": ["shift schedule"],
+        "change_record_ids": [], "attack_techniques": [], "unknowns": ["shift schedule"],
         "analyst_questions": ["Was overnight access approved?"], "recommended_next_steps": ["Confirm with owner"]})}
 
 
@@ -61,6 +61,19 @@ def test_validator_rejects_invented_event_id_and_names(pipeline, policy):
     assert not v["passed"]
     assert any("E999999" in i for i in v["issues"])
     assert any("FIN-SERVER-9" in i for i in v["issues"])
+
+
+def test_validator_checks_attack_techniques(pipeline, policy):
+    day = scn03_day(pipeline)
+    tb = ToolBox(pipeline, policy)
+    ev = tb.call("get_anomaly_evidence", {"user_id": "U010", "date": day})
+    report = json.loads(good_report(ev["reasons"][0]["evidence_event_ids"], [])["content"])
+    report["summary"] = "Possible anomaly for analyst review."
+    report["attack_techniques"] = ["T1110.001", "T1078"]
+    assert validate_report(report, tb)["passed"], validate_report(report, tb)
+    report["attack_techniques"] = ["T1486"]  # ransomware technique, never mapped by these rules
+    v = validate_report(report, tb)
+    assert not v["passed"] and any("T1486" in i for i in v["issues"])
 
 
 def test_validator_rejects_accusatory_language(pipeline, policy):

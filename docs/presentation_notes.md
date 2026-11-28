@@ -1,4 +1,8 @@
-# Presentation notes (7 slides, 7–10 minutes)
+# Presentation notes (7–10 minutes)
+
+The final deck is `deliverables/Group8B_Presentation.pptx` (13 slides, with speaker notes, built by
+`scripts/build_slides.py`). A PDF copy is next to it as a backup. The outline below is the original 7-slide plan
+from the rubric. The deck expands it with dedicated slides for MITRE mapping, two demo slides, and limitations.
 
 | # | Slide | Talking points | Show |
 |---|---|---|---|
