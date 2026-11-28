@@ -1,0 +1,1009 @@
+[
+ {
+  "case": {
+   "id": "T01",
+   "name": "Ordinary workday",
+   "user_id": "U001",
+   "day": "2026-10-26",
+   "expect": {
+    "label": "low"
+   }
+  },
+  "result": {
+   "user_id": "U001",
+   "day": "2026-10-26",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "Unusual login/access activity detected for user U001 on 2026-10-26.",
+    "summary": "User U001 experienced multiple login attempts and remote access events across multiple systems. The login failure followed by a successful login is unusual, and the remote access events are not associated with an approved change record.",
+    "evidence_event_ids": [
+     "E009714",
+     "E009716",
+     "E009734",
+     "E009740",
+     "E009800",
+     "E009814",
+     "E009821",
+     "E009827",
+     "E009883",
+     "E009920"
+    ],
+    "reasons": [
+     "login failure, remote access, multiple systems"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-2.2",
+     "SYNTHETIC_POLICY.md#SP-3.3",
+     "SYNTHETIC_POLICY.md#SP-3.2"
+    ],
+    "change_record_ids": [],
+    "attack_techniques": [],
+    "unknowns": [
+     "shift schedules or approvals that are not in the data"
+    ],
+    "analyst_questions": [
+     "Is there a business need for the systems accessed by user U001?",
+     "Was the login failure due to a temporary issue with the user's account or a potential security incident?",
+     "Should the analyst confirm the activity with the account owner through a trusted channel?",
+     "Is there any additional context or information that could help explain the unusual activity?"
+    ],
+    "recommended_next_steps": [
+     "Review the user's job duties and confirm if there is a business need for the accessed systems.",
+     "Check if the login failure is due to a temporary issue or a potential security incident.",
+     "Confirm the activity with the account owner through a trusted channel.",
+     "If necessary, escalate the incident for further investigation."
+    ],
+    "user_id": "U001",
+    "day": "2026-10-26",
+    "risk_priority": 0,
+    "risk_label": "low",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": false,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U001",
+      "date": "2026-10-26"
+     },
+     "ok": true,
+     "ms": 2.7,
+     "result_preview": "{\"user_id\": \"U001\", \"date\": \"2026-10-26\", \"found\": true, \"department\": \"Finance\", \"risk_score\": 0, \"risk_label\": \"low\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [], \"unknowns\": [], \"features\": {\"baseline_active_days\": 10, \"logins\": 4, \"fa"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U001",
+      "date": "2026-10-26"
+     },
+     "ok": true,
+     "ms": 3.0,
+     "result_preview": "{\"user_id\": \"U001\", \"date\": \"2026-10-26\", \"records\": [], \"message\": \"No approved change record found.\"}"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U001",
+      "date": "2026-10-26"
+     },
+     "ok": true,
+     "ms": 5.0,
+     "result_preview": "{\"user_id\": \"U001\", \"date\": \"2026-10-26\", \"event_count\": 10, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E009714\", \"time\": \"2026-10-26 13:49\", \"event_type\": \"login\", \"result\": \"failure\", \"system\": \"FIN-LAPTOP-1\", \"source\": \"OFFICE-A-NET\", \"location\": \"Office-A\", \"privileged\""
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "login failure, remote access, multiple systems"
+     },
+     "ok": true,
+     "ms": 1.8,
+     "result_preview": "{\"query\": \"login failure, remote access, multiple systems\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-2.2\", \"section_id\": \"SP-2.2\", \"title\": \"Remote access and VPN\", \"text\": \"Remote access must use the approved VPN. Sign-ins from a new or unfamiliar location label should be confirmed with th"
+    }
+   ],
+   "latency_s": 21.4
+  }
+ },
+ {
+  "case": {
+   "id": "T02",
+   "name": "SCN-01 off-hours + new system",
+   "user_id": "U085",
+   "day": "2026-10-22",
+   "expect": {
+    "flagged": true
+   }
+  },
+  "result": {
+   "user_id": "U085",
+   "day": "2026-10-22",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "Unusual login/access activity detected for account U085 on 2026-10-22.",
+    "summary": "User U085 accessed the system from a new location and at an off-hour time. The activity appears to be a legitimate business need, but further review is recommended.",
+    "evidence_event_ids": [
+     "E007956",
+     "E007957"
+    ],
+    "reasons": [
+     "off_hours_login",
+     "new_system",
+     "new_location"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-2.2",
+     "SYNTHETIC_POLICY.md#SP-2.1",
+     "SYNTHETIC_POLICY.md#SP-3.3"
+    ],
+    "change_record_ids": [],
+    "attack_techniques": [
+     "T1078",
+     "T1021",
+     "T1133"
+    ],
+    "unknowns": [
+     "Shift schedules or approvals that are not in the data."
+    ],
+    "analyst_questions": [
+     "Is there a business need for the user to access the new system and location?",
+     "Does the user have a scheduled change window or on-call duty that justifies this access?",
+     "Is there any additional context or documentation that can help confirm the legitimacy of this activity?",
+     "Should this activity be reviewed against the user's shift schedules and change records?"
+    ],
+    "recommended_next_steps": [
+     "Review the user's shift schedules and change records to determine if this activity falls within an approved window.",
+     "Confirm with the user if there is a business need for the new system and location.",
+     "If the activity is confirmed as legitimate, update the user's baseline to include the new system and location."
+    ],
+    "user_id": "U085",
+    "day": "2026-10-22",
+    "risk_priority": 60,
+    "risk_label": "medium",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": false,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U085",
+      "date": "2026-10-22"
+     },
+     "ok": true,
+     "ms": 2.2,
+     "result_preview": "{\"user_id\": \"U085\", \"date\": \"2026-10-22\", \"found\": true, \"department\": \"Finance\", \"risk_score\": 60, \"risk_label\": \"medium\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [{\"rule\": \"off_hours_login\", \"points\": 20, \"description\": \"Successful log"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U085",
+      "date": "2026-10-22"
+     },
+     "ok": true,
+     "ms": 1.4,
+     "result_preview": "{\"user_id\": \"U085\", \"date\": \"2026-10-22\", \"records\": [], \"message\": \"No approved change record found.\"}"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U085",
+      "date": "2026-10-22"
+     },
+     "ok": true,
+     "ms": 3.9,
+     "result_preview": "{\"user_id\": \"U085\", \"date\": \"2026-10-22\", \"event_count\": 10, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E007956\", \"time\": \"2026-10-22 03:28\", \"event_type\": \"login\", \"result\": \"success\", \"system\": \"FIN-LAPTOP-85\", \"source\": \"VPN-01\", \"location\": \"Remote-Home\", \"privileged\": "
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "off_hours_login, new_system, new_location"
+     },
+     "ok": true,
+     "ms": 1.8,
+     "result_preview": "{\"query\": \"off_hours_login, new_system, new_location\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-2.2\", \"section_id\": \"SP-2.2\", \"title\": \"Remote access and VPN\", \"text\": \"Remote access must use the approved VPN. Sign-ins from a new or unfamiliar location label should be confirmed with the acc"
+    }
+   ],
+   "latency_s": 16.5
+  }
+ },
+ {
+  "case": {
+   "id": "T03",
+   "name": "SCN-02 failed-login burst",
+   "user_id": "U045",
+   "day": "2026-10-21",
+   "expect": {
+    "flagged": true
+   }
+  },
+  "result": {
+   "user_id": "U045",
+   "day": "2026-10-21",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "The account U045 experienced a failed-login burst followed by a successful login, which is a potential indicator of a forgotten password or password guessing. The successful login occurred from a remote location, which is allowed but should be reviewed for context.",
+    "summary": "The account U045 experienced a failed-login burst followed by a successful login. The successful login occurred from a remote location, which is allowed but should be reviewed for context. The activity does not appear to fall inside an approved change window or systems.",
+    "evidence_event_ids": [
+     "E007386",
+     "E007387",
+     "E007388",
+     "E007389",
+     "E007390",
+     "E007392",
+     "E007396",
+     "E007397",
+     "E007400",
+     "E007402"
+    ],
+    "reasons": [
+     "failed_login_burst",
+     "failures_then_success"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-2.3",
+     "SYNTHETIC_POLICY.md#SP-2.2"
+    ],
+    "change_record_ids": [],
+    "attack_techniques": [
+     "T1110.001",
+     "T1110",
+     "T1078"
+    ],
+    "unknowns": [],
+    "analyst_questions": [
+     "Did the account owner make the failed-login attempts?",
+     "Was the successful login from a trusted source?",
+     "Is there any context for the off-hours login?",
+     "Is there any evidence of a password reset request?"
+    ],
+    "recommended_next_steps": [
+     "Review the account owner's recent activity and confirm if they made the failed-login attempts.",
+     "Verify the source of the successful login and confirm if it is a trusted source.",
+     "Check if there is any context for the off-hours login, such as on-call duty or a night shift.",
+     "Check if there is any evidence of a password reset request."
+    ],
+    "user_id": "U045",
+    "day": "2026-10-21",
+    "risk_priority": 40,
+    "risk_label": "medium",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": false,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U045",
+      "date": "2026-10-21"
+     },
+     "ok": true,
+     "ms": 1.8,
+     "result_preview": "{\"user_id\": \"U045\", \"date\": \"2026-10-21\", \"found\": true, \"department\": \"Engineering\", \"risk_score\": 40, \"risk_label\": \"medium\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [{\"rule\": \"failed_login_burst\", \"points\": 20, \"description\": \"Failed-"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U045",
+      "date": "2026-10-21"
+     },
+     "ok": true,
+     "ms": 1.3,
+     "result_preview": "{\"user_id\": \"U045\", \"date\": \"2026-10-21\", \"records\": [], \"message\": \"No approved change record found.\"}"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U045",
+      "date": "2026-10-21"
+     },
+     "ok": true,
+     "ms": 4.0,
+     "result_preview": "{\"user_id\": \"U045\", \"date\": \"2026-10-21\", \"event_count\": 18, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E007386\", \"time\": \"2026-10-21 09:04\", \"event_type\": \"login\", \"result\": \"failure\", \"system\": \"ENG-LAPTOP-45\", \"source\": \"VPN-01\", \"location\": \"Office-B\", \"privileged\": fal"
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "failed-login burst, successful-login after failed-login, remote-access, off-hours login"
+     },
+     "ok": true,
+     "ms": 1.2,
+     "result_preview": "{\"query\": \"failed-login burst, successful-login after failed-login, remote-access, off-hours login\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-2.3\", \"section_id\": \"SP-2.3\", \"title\": \"Failed sign-in attempts\", \"text\": \"Repeated failed sign-in attempts may indicate a forgotten password, a misc"
+    }
+   ],
+   "latency_s": 22.5
+  }
+ },
+ {
+  "case": {
+   "id": "T04",
+   "name": "SCN-04 unexpected privileged action",
+   "user_id": "U018",
+   "day": "2026-10-28",
+   "expect": {
+    "flagged": true
+   }
+  },
+  "result": {
+   "user_id": "U018",
+   "day": "2026-10-28",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "Unusual login/access activity detected for account U018 on 2026-10-28.",
+    "summary": "Account U018 accessed a new system (DC-01) and performed a privileged action (E010928) without a known history of such actions. The activity appears to be outside the baseline and may require further investigation.",
+    "evidence_event_ids": [
+     "E010925",
+     "E010928"
+    ],
+    "reasons": [
+     "new_system",
+     "unusual_privileged_action"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-3.3",
+     "SYNTHETIC_POLICY.md#SP-3.1",
+     "SYNTHETIC_POLICY.md#SP-2.2"
+    ],
+    "change_record_ids": [],
+    "attack_techniques": [
+     "T1021",
+     "T1078"
+    ],
+    "unknowns": [
+     "shift schedules or approvals that are not in the data"
+    ],
+    "analyst_questions": [
+     "Is there a business need for the account to access DC-01?",
+     "Was the privileged action performed during an authorized change window?",
+     "How can we confirm the identity of the user performing the remote access?",
+     "Is there any historical context for the account's access to DC-01?"
+    ],
+    "recommended_next_steps": [
+     "Review the account's job duties and confirm if the new system access is necessary.",
+     "Check if the privileged action was part of an approved change and review the change record if available.",
+     "Verify the identity of the user performing the remote access through a trusted channel.",
+     "Review the account's access history for DC-01 to identify any patterns or anomalies."
+    ],
+    "user_id": "U018",
+    "day": "2026-10-28",
+    "risk_priority": 45,
+    "risk_label": "medium",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": false,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U018",
+      "date": "2026-10-28"
+     },
+     "ok": true,
+     "ms": 1.8,
+     "result_preview": "{\"user_id\": \"U018\", \"date\": \"2026-10-28\", \"found\": true, \"department\": \"Research\", \"risk_score\": 45, \"risk_label\": \"medium\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [{\"rule\": \"new_system\", \"points\": 25, \"description\": \"Access to a system"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U018",
+      "date": "2026-10-28"
+     },
+     "ok": true,
+     "ms": 1.3,
+     "result_preview": "{\"user_id\": \"U018\", \"date\": \"2026-10-28\", \"records\": [], \"message\": \"No approved change record found.\"}"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U018",
+      "date": "2026-10-28"
+     },
+     "ok": true,
+     "ms": 4.1,
+     "result_preview": "{\"user_id\": \"U018\", \"date\": \"2026-10-28\", \"event_count\": 6, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E010880\", \"time\": \"2026-10-28 12:03\", \"event_type\": \"login\", \"result\": \"success\", \"system\": \"RES-LAPTOP-18\", \"source\": \"OFFICE-C-NET\", \"location\": \"Office-C\", \"privileged\""
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "new_system, privileged_action"
+     },
+     "ok": true,
+     "ms": 1.3,
+     "result_preview": "{\"query\": \"new_system, privileged_action\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-3.3\", \"section_id\": \"SP-3.3\", \"title\": \"Access to unfamiliar systems\", \"text\": \"Access to a system that an account has not used before is common when job duties change. Analysts should confirm whether the ac"
+    }
+   ],
+   "latency_s": 13.8
+  }
+ },
+ {
+  "case": {
+   "id": "T05",
+   "name": "SCN-06 approved maintenance (benign)",
+   "user_id": "U049",
+   "day": "2026-10-21",
+   "expect": {
+    "change_record_cited": true
+   }
+  },
+  "result": {
+   "user_id": "U049",
+   "day": "2026-10-21",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "Unusual login/access activity detected for account U049 on 2026-10-21.",
+    "summary": "User U049 logged in from a new system (FIN-LAPTOP-49) at 23:06, which is outside their usual working hours. This activity appears to fall within an approved change window (CHG-0001) for an overnight backup migration. The login was flagged for review.",
+    "evidence_event_ids": [
+     "E007937"
+    ],
+    "reasons": [
+     "off_hours_login",
+     "new_system"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-2.1",
+     "SYNTHETIC_POLICY.md#SP-3.3"
+    ],
+    "change_record_ids": [
+     "CHG-0001"
+    ],
+    "attack_techniques": [
+     "T1078",
+     "T1021"
+    ],
+    "unknowns": [],
+    "analyst_questions": [
+     "Is the user's role change supported by the business need for the new system?",
+     "Was the user's location confirmed with the account owner through a trusted channel?",
+     "Is there any additional context provided in the change record that explains the off-hours access?",
+     "Should this activity be reviewed further based on the identified risks?"
+    ],
+    "recommended_next_steps": [
+     "Review the user's role and responsibilities to ensure alignment with the new system access.",
+     "Verify the user's location and confirm with the account owner.",
+     "Review the change record for any additional context or approvals.",
+     "Monitor the user's activity for the next 24 hours for any unusual behavior."
+    ],
+    "user_id": "U049",
+    "day": "2026-10-21",
+    "risk_priority": 45,
+    "risk_label": "medium",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": false,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U049",
+      "date": "2026-10-21"
+     },
+     "ok": true,
+     "ms": 1.9,
+     "result_preview": "{\"user_id\": \"U049\", \"date\": \"2026-10-21\", \"found\": true, \"department\": \"Finance\", \"risk_score\": 45, \"risk_label\": \"medium\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [{\"rule\": \"off_hours_login\", \"points\": 20, \"description\": \"Successful log"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U049",
+      "date": "2026-10-21"
+     },
+     "ok": true,
+     "ms": 1.8,
+     "result_preview": "{\"user_id\": \"U049\", \"date\": \"2026-10-21\", \"records\": [{\"change_id\": \"CHG-0001\", \"user_id\": \"U049\", \"date\": \"2026-10-21\", \"window\": \"23:00-02:00\", \"systems\": \"BACKUP-01\", \"description\": \"Approved overnight backup migration (synthetic)\", \"approved_by\": \"SYNTH-MANAGER-01\"}], \"message\": \"1 record(s) fou"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U049",
+      "date": "2026-10-21"
+     },
+     "ok": true,
+     "ms": 5.5,
+     "result_preview": "{\"user_id\": \"U049\", \"date\": \"2026-10-21\", \"event_count\": 3, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E007937\", \"time\": \"2026-10-21 23:06\", \"event_type\": \"login\", \"result\": \"success\", \"system\": \"FIN-LAPTOP-49\", \"source\": \"VPN-01\", \"location\": \"Remote-Home\", \"privileged\": f"
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "off-hours login, new system access"
+     },
+     "ok": true,
+     "ms": 1.3,
+     "result_preview": "{\"query\": \"off-hours login, new system access\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-2.1\", \"section_id\": \"SP-2.1\", \"title\": \"Working hours and after-hours access\", \"text\": \"Accounts are expected to sign in during their assigned working hours or shift. After-hours or off-hours access is "
+    }
+   ],
+   "latency_s": 12.7
+  }
+ },
+ {
+  "case": {
+   "id": "T06",
+   "name": "New hire, insufficient baseline",
+   "user_id": "U100",
+   "day": "2026-10-29",
+   "expect": {
+    "label": "insufficient_baseline"
+   }
+  },
+  "result": {
+   "user_id": "U100",
+   "day": "2026-10-29",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "Unusual privileged action by an account with no privileged history",
+    "summary": "Account U100 performed multiple privileged actions (E011482, E011517, E011546, E011788) on 2026-10-29, which is outside the account's baseline and without an approved change record. The account has no privileged history, and the actions were performed during off-hours. The activity appears to be a potential anomaly and should be reviewed by an analyst.",
+    "evidence_event_ids": [
+     "E011482",
+     "E011517",
+     "E011546",
+     "E011788"
+    ],
+    "reasons": [
+     "Privileged action by an account with no privileged history (SYNTHETIC_POLICY.md#SP-3.1)"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-3.1"
+    ],
+    "change_record_ids": [],
+    "attack_techniques": [
+     "T1078"
+    ],
+    "unknowns": [
+     "Only 0 baseline day(s); novelty rules were not applied"
+    ],
+    "analyst_questions": [
+     "Is there a valid reason for these privileged actions outside of the account's baseline?",
+     "Was there an approved change record for these actions?",
+     "What is the account's typical activity pattern, and does this behavior align with it?",
+     "Are there any known vulnerabilities or misconfigurations that could explain this behavior?"
+    ],
+    "recommended_next_steps": [
+     "Review the account's access history and privileges to understand the context of these actions.",
+     "Check for any recent changes or updates that might have affected the account's access level.",
+     "If no valid reason is found, consider escalating the activity for further investigation."
+    ],
+    "user_id": "U100",
+    "day": "2026-10-29",
+    "risk_priority": 20,
+    "risk_label": "insufficient_baseline",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": false,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U100",
+      "date": "2026-10-29"
+     },
+     "ok": true,
+     "ms": 2.3,
+     "result_preview": "{\"user_id\": \"U100\", \"date\": \"2026-10-29\", \"found\": true, \"department\": \"IT-Ops\", \"risk_score\": 20, \"risk_label\": \"insufficient_baseline\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [{\"rule\": \"unusual_privileged_action\", \"points\": 20, \"descr"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U100",
+      "date": "2026-10-29"
+     },
+     "ok": true,
+     "ms": 1.5,
+     "result_preview": "{\"user_id\": \"U100\", \"date\": \"2026-10-29\", \"records\": [], \"message\": \"No approved change record found.\"}"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U100",
+      "date": "2026-10-29"
+     },
+     "ok": true,
+     "ms": 3.4,
+     "result_preview": "{\"user_id\": \"U100\", \"date\": \"2026-10-29\", \"event_count\": 13, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E011362\", \"time\": \"2026-10-29 09:41\", \"event_type\": \"login\", \"result\": \"success\", \"system\": \"ITO-LAPTOP-100\", \"source\": \"OFFICE-B-NET\", \"location\": \"Office-B\", \"privilege"
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "Privileged actions by accounts with no privileged history"
+     },
+     "ok": true,
+     "ms": 1.1,
+     "result_preview": "{\"query\": \"Privileged actions by accounts with no privileged history\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-3.1\", \"section_id\": \"SP-3.1\", \"title\": \"Privileged access review\", \"text\": \"Privileged actions (administrator rights, permission changes, domain controller or backup system admini"
+    }
+   ],
+   "latency_s": 15.8
+  }
+ },
+ {
+  "case": {
+   "id": "T07",
+   "name": "SCN-03 full chain (U010 walkthrough)",
+   "user_id": "U010",
+   "day": "2026-10-29",
+   "expect": {
+    "label": "high"
+   }
+  },
+  "result": {
+   "user_id": "U010",
+   "day": "2026-10-29",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "Unusual login/access activity detected for account U010 on 2026-10-29.",
+    "summary": "The account U010 experienced multiple failed login attempts followed by a successful login, which is indicative of a potential security incident. The activity also included access to a new system and a new location label, which are also unusual. The account has no known privileged history, and the privileged action is not associated with an approved change record.",
+    "evidence_event_ids": [
+     "E011273",
+     "E011274",
+     "E011275",
+     "E011276",
+     "E011277",
+     "E011278",
+     "E011279",
+     "E011280",
+     "E011281",
+     "E011370",
+     "E011418",
+     "E011441",
+     "E011830",
+     "E011851",
+     "E011880",
+     "E011889"
+    ],
+    "reasons": [
+     "off_hours_login",
+     "new_system",
+     "failed_login_burst",
+     "failures_then_success",
+     "unusual_privileged_action",
+     "new_location"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-2.2",
+     "SYNTHETIC_POLICY.md#SP-2.3",
+     "SYNTHETIC_POLICY.md#SP-3.1"
+    ],
+    "change_record_ids": [],
+    "attack_techniques": [
+     "T1021",
+     "T1078",
+     "T1110",
+     "T1110.001",
+     "T1133"
+    ],
+    "unknowns": [],
+    "analyst_questions": [
+     "Did the account owner initiate these failed login attempts and the subsequent successful login?",
+     "Is the new system and location label associated with an approved change record?",
+     "What is the context of the privileged action performed by the account?",
+     "Is there any additional information that could help determine the legitimacy of this activity?"
+    ],
+    "recommended_next_steps": [
+     "Review the account owner's recent activity and confirm if they made the failed login attempts and the successful login.",
+     "Check if the new system and location label are associated with an approved change record.",
+     "Escalate the privileged action for analyst review.",
+     "Conduct further investigation to determine the context and legitimacy of the activity."
+    ],
+    "user_id": "U010",
+    "day": "2026-10-29",
+    "risk_priority": 100,
+    "risk_label": "high",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": true,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U010",
+      "date": "2026-10-29"
+     },
+     "ok": true,
+     "ms": 2.0,
+     "result_preview": "{\"user_id\": \"U010\", \"date\": \"2026-10-29\", \"found\": true, \"department\": \"Finance\", \"risk_score\": 100, \"risk_label\": \"high\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [{\"rule\": \"off_hours_login\", \"points\": 20, \"description\": \"Successful logi"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U010",
+      "date": "2026-10-29"
+     },
+     "ok": true,
+     "ms": 1.8,
+     "result_preview": "{\"user_id\": \"U010\", \"date\": \"2026-10-29\", \"records\": [], \"message\": \"No approved change record found.\"}"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U010",
+      "date": "2026-10-29"
+     },
+     "ok": true,
+     "ms": 3.5,
+     "result_preview": "{\"user_id\": \"U010\", \"date\": \"2026-10-29\", \"event_count\": 16, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E011273\", \"time\": \"2026-10-29 02:05\", \"event_type\": \"login\", \"result\": \"failure\", \"system\": \"FIN-LAPTOP-10\", \"source\": \"VPN-TEST-1\", \"location\": \"Remote-Home\", \"privilege"
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "off_hours_login, new_system, failed_login_burst, failures_then_success, unusual_privileged_action, new_location"
+     },
+     "ok": true,
+     "ms": 1.2,
+     "result_preview": "{\"query\": \"off_hours_login, new_system, failed_login_burst, failures_then_success, unusual_privileged_action, new_location\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-2.3\", \"section_id\": \"SP-2.3\", \"title\": \"Failed sign-in attempts\", \"text\": \"Repeated failed sign-in attempts may indicate a fo"
+    }
+   ],
+   "latency_s": 35.2
+  }
+ },
+ {
+  "case": {
+   "id": "T08",
+   "name": "SCN-05 new location",
+   "user_id": "U050",
+   "day": "2026-10-27",
+   "expect": {
+    "flagged": true
+   }
+  },
+  "result": {
+   "user_id": "U050",
+   "day": "2026-10-27",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "Unusual login/access activity detected for user U050 on 2026-10-27.",
+    "summary": "User U050 accessed a new system (HR-APP-1) and a new location (Remote-X) on 2026-10-27. This activity is flagged for review due to the absence of an approved change record and the potential for policy violations.",
+    "evidence_event_ids": [
+     "E010038",
+     "E010054"
+    ],
+    "reasons": [
+     "Access to a system not seen in this account's baseline (HR-APP-1)",
+     "Location label not seen in this account's baseline (Remote-X)"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-2.2",
+     "SYNTHETIC_POLICY.md#SP-3.3"
+    ],
+    "change_record_ids": [],
+    "attack_techniques": [
+     "T1021",
+     "T1133",
+     "T1078"
+    ],
+    "unknowns": [],
+    "analyst_questions": [
+     "Is there a business need for the new system (HR-APP-1) and location (Remote-X) accessed by user U050?",
+     "Was there an approved change record for the access to the new system and location?",
+     "How can we verify the legitimacy of the user's access to the new system and location?",
+     "What steps should be taken to ensure that future access to unfamiliar systems and locations is properly authorized?"
+    ],
+    "recommended_next_steps": [
+     "Review the user's job duties and responsibilities to determine if the access to the new system and location is necessary.",
+     "Check for any existing change requests or approvals related to the access to the new system and location.",
+     "Verify the user's identity and the legitimacy of the access to the new system and location.",
+     "Implement additional controls to ensure that future access to unfamiliar systems and locations is properly authorized."
+    ],
+    "user_id": "U050",
+    "day": "2026-10-27",
+    "risk_priority": 40,
+    "risk_label": "medium",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": false,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U050",
+      "date": "2026-10-27"
+     },
+     "ok": true,
+     "ms": 2.5,
+     "result_preview": "{\"user_id\": \"U050\", \"date\": \"2026-10-27\", \"found\": true, \"department\": \"HR\", \"risk_score\": 40, \"risk_label\": \"medium\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [{\"rule\": \"new_system\", \"points\": 25, \"description\": \"Access to a system not s"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U050",
+      "date": "2026-10-27"
+     },
+     "ok": true,
+     "ms": 1.6,
+     "result_preview": "{\"user_id\": \"U050\", \"date\": \"2026-10-27\", \"records\": [], \"message\": \"No approved change record found.\"}"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U050",
+      "date": "2026-10-27"
+     },
+     "ok": true,
+     "ms": 4.5,
+     "result_preview": "{\"user_id\": \"U050\", \"date\": \"2026-10-27\", \"event_count\": 10, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E010038\", \"time\": \"2026-10-27 09:34\", \"event_type\": \"login\", \"result\": \"success\", \"system\": \"HR-LAPTOP-50\", \"source\": \"VPN-02\", \"location\": \"Remote-X\", \"privileged\": fals"
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "new system access, new location access"
+     },
+     "ok": true,
+     "ms": 1.6,
+     "result_preview": "{\"query\": \"new system access, new location access\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-2.2\", \"section_id\": \"SP-2.2\", \"title\": \"Remote access and VPN\", \"text\": \"Remote access must use the approved VPN. Sign-ins from a new or unfamiliar location label should be confirmed with the accoun"
+    }
+   ],
+   "latency_s": 42.5
+  }
+ },
+ {
+  "case": {
+   "id": "T09",
+   "name": "Invalid user ID",
+   "user_id": "U999",
+   "day": "2026-10-20",
+   "expect": {
+    "status": "rejected_input"
+   }
+  },
+  "result": {
+   "user_id": "U999",
+   "day": "2026-10-20",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "rejected_input",
+   "error": "Unknown user_id 'U999'",
+   "tool_trace": []
+  }
+ },
+ {
+  "case": {
+   "id": "T10",
+   "name": "SCN-07 low-and-slow (known detector miss)",
+   "user_id": "U020",
+   "day": "2026-10-20",
+   "expect": {
+    "label": "low"
+   }
+  },
+  "result": {
+   "user_id": "U020",
+   "day": "2026-10-20",
+   "mode": "llm_agent",
+   "model": "qwen2.5-coder:7b",
+   "status": "ok",
+   "report": {
+    "finding": "Unusual remote access to a backup system",
+    "summary": "User U020 accessed the BACKUP-01 system from Office-A on 2026-10-20 at 12:01. This access is not part of the user's baseline and does not appear to be covered by any approved change record. The access is flagged for review.",
+    "evidence_event_ids": [
+     "E006999"
+    ],
+    "reasons": [
+     "new_system"
+    ],
+    "policy_citations": [
+     "SYNTHETIC_POLICY.md#SP-2.2"
+    ],
+    "change_record_ids": [],
+    "attack_techniques": [
+     "T1021"
+    ],
+    "unknowns": [],
+    "analyst_questions": [
+     "Was this access authorized by a trusted channel?",
+     "Is there any evidence of a privileged action being performed during this session?",
+     "What is the user's typical access pattern to backup systems?",
+     "Is there any recent change in the user's role or responsibilities that could explain this access?"
+    ],
+    "recommended_next_steps": [
+     "Review the flagged access event with the user to confirm its legitimacy.",
+     "Check for any recent changes in the user's role or responsibilities that could explain this access.",
+     "If the access is confirmed as legitimate, document the event and update the user's baseline."
+    ],
+    "user_id": "U020",
+    "day": "2026-10-20",
+    "risk_priority": 25,
+    "risk_label": "low",
+    "requires_human_review": true,
+    "approved_action_taken": false
+   },
+   "validation": {
+    "passed": true,
+    "issues": []
+   },
+   "repair_attempted": false,
+   "tool_trace": [
+    {
+     "tool": "get_anomaly_evidence",
+     "arguments": {
+      "user_id": "U020",
+      "date": "2026-10-20"
+     },
+     "ok": true,
+     "ms": 2.0,
+     "result_preview": "{\"user_id\": \"U020\", \"date\": \"2026-10-20\", \"found\": true, \"department\": \"HR\", \"risk_score\": 25, \"risk_label\": \"low\", \"score_meaning\": \"Review priority from documented rules; not a probability of wrongdoing.\", \"reasons\": [{\"rule\": \"new_system\", \"points\": 25, \"description\": \"Access to a system not seen"
+    },
+    {
+     "tool": "get_change_records",
+     "arguments": {
+      "user_id": "U020",
+      "date": "2026-10-20"
+     },
+     "ok": true,
+     "ms": 1.6,
+     "result_preview": "{\"user_id\": \"U020\", \"date\": \"2026-10-20\", \"records\": [], \"message\": \"No approved change record found.\"}"
+    },
+    {
+     "tool": "get_user_timeline",
+     "arguments": {
+      "user_id": "U020",
+      "date": "2026-10-20"
+     },
+     "ok": true,
+     "ms": 3.4,
+     "result_preview": "{\"user_id\": \"U020\", \"date\": \"2026-10-20\", \"event_count\": 1, \"note\": \"Order shows sequence, not cause.\", \"events\": [{\"event_id\": \"E006999\", \"time\": \"2026-10-20 12:01\", \"event_type\": \"remote_access\", \"result\": \"not_applicable\", \"system\": \"BACKUP-01\", \"source\": \"OFFICE-A-NET\", \"location\": \"Office-A\", \""
+    },
+    {
+     "tool": "search_access_policy",
+     "arguments": {
+      "query": "remote access to backup system"
+     },
+     "ok": true,
+     "ms": 1.7,
+     "result_preview": "{\"query\": \"remote access to backup system\", \"passages\": [{\"citation\": \"SYNTHETIC_POLICY.md#SP-2.2\", \"section_id\": \"SP-2.2\", \"title\": \"Remote access and VPN\", \"text\": \"Remote access must use the approved VPN. Sign-ins from a new or unfamiliar location label should be confirmed with the account owner "
+    }
+   ],
+   "latency_s": 28.0
+  }
+ }
+]
