@@ -1,15 +1,8 @@
 # Insider Threat Login and Access Anomaly Agent
 
-**Group 8B** · AI/ML in Cybersecurity Capstone · Laurentian University · Fall 2026
+**Created by [Devendra Suthar](https://github.com/Devendrasuthar)**, main creator of this project.
 
-| Role | Name |
-|---|---|
-| Supervisor | Farhad Abbasi Amiri |
-| Author | Yash Baksheshkumar Patel |
-| Author | Yash Niravkumar Patel |
-| Author | Jay Barot |
-| Author | Smit Panchal |
-| Author | Devendra Suther |
+*Built as a capstone for AI/ML in Cybersecurity at Laurentian University (Fall 2026).*
 
 A small UEBA (User and Entity Behavior Analytics) investigation assistant for SOC analysts. It reads
 **synthetic** login/access logs for 100 accounts, learns each account's normal behaviour, scores unusual
@@ -21,7 +14,7 @@ notes. A Gradio dashboard puts it all in front of a human, who makes every decis
 > never disables accounts, changes permissions or labels people.
 
 📄 **Full project report:** [docs/REPORT.md](docs/REPORT.md) · Word version and slides:
-[deliverables/](deliverables/) · 🔗 **Repository:** https://github.com/farhadabbasiamiri/Insider-Threat-Login-and-Access-Anomaly-Agent
+[deliverables/](deliverables/) · 🔗 **Repository:** https://github.com/Devendrasuthar/Insider-Threat-Login-and-Access-Anomaly-Agent
 
 ![Findings dashboard](screenshots/01_findings.png)
 
@@ -45,7 +38,7 @@ notes. A Gradio dashboard puts it all in front of a human, who makes every decis
 
 1. **Clone the repository**
    ```powershell
-   git clone https://github.com/farhadabbasiamiri/Insider-Threat-Login-and-Access-Anomaly-Agent.git
+   git clone https://github.com/Devendrasuthar/Insider-Threat-Login-and-Access-Anomaly-Agent.git
    cd Insider-Threat-Login-and-Access-Anomaly-Agent
    ```
 2. **Create a virtual environment and install dependencies**
@@ -162,22 +155,24 @@ Dockerfile                  container for the dashboard (Ollama on the host)
 CLAUDE.md                   Instructions given to the Claude Code coding agent
 ```
 
-## Team roles and module ownership
+## Author
 
-Each member owns one module and can explain it end to end.
-
-| Member | Role | Module(s) owned |
-|---|---|---|
-| Devendra Suther | Data Lead | `src/generate_data.py`, `src/ingest.py`, `docs/data_card.md` |
-| Yash Baksheshkumar Patel | AI/RAG Lead | `src/features.py`, `src/scoring.py` (incl. MITRE/NIST mapping), `src/detector.py`, `src/policy_retrieval.py`, `src/evaluate.py` |
-| Smit Panchal | Agent Lead | `src/agent.py` (tools, prompts, structured output, validator), `policies/SYNTHETIC_POLICY.md` |
-| Yash Niravkumar Patel | App/Deployment Lead | `app.py` (Gradio dashboard), `Dockerfile`, screenshots, setup guide |
-| Jay Barot | Evaluation/Security Lead | `tests/`, `src/run_agent_cases.py`, `docs/evaluation.md`, `docs/ethics_and_limitations.md`, report and presentation |
+**Devendra Suthar** ([@Devendrasuthar](https://github.com/Devendrasuthar)), main creator. Designed and built
+the end-to-end system: synthetic data pipeline, detection and MITRE/NIST mapping, LLM agent and validator,
+Gradio dashboard, evaluation, report and presentation.
 
 ## AI coding assistant
 
 This MVP was built with **Claude Code**. The standing instructions given to the coding agent are in
-[CLAUDE.md](CLAUDE.md), as the course requires. All generated code was run, tested and reviewed by the team.
+[CLAUDE.md](CLAUDE.md). All generated code was run, tested and reviewed before it was committed.
+
+## Acknowledgements
+
+Developed as the Group 8B capstone for AI/ML in Cybersecurity at Laurentian University (Fall 2026), supervised
+by Farhad Abbasi Amiri, with course teammates Yash Baksheshkumar Patel, Yash Niravkumar Patel, Jay Barot and
+Smit Panchal. The course submission is at
+https://github.com/farhadabbasiamiri/Insider-Threat-Login-and-Access-Anomaly-Agent. The report and slides in
+`deliverables/` are that course submission and list the full team.
 
 ## Assumptions
 

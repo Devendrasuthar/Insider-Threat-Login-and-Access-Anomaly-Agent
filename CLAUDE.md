@@ -96,5 +96,5 @@ IP geolocation, and training models on real people's data.
 ## Git workflow
 
 Small commits with clear messages. Run `pytest -q` before committing. Never commit `.venv/`, `outputs/` or
-`.env`. The repository is owned by the supervisor (farhadabbasiamiri), and team members push as
-collaborators.
+`.env`. This repository is maintained by Devendra Suthar (Devendrasuthar). The course submission copy is
+owned by the supervisor (farhadabbasiamiri).
